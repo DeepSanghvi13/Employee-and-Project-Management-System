@@ -9,7 +9,7 @@ export default function Profile() {
   const toast = useToast();
 
   const [name, setName] = useState(user?.name || '');
-  const [phone, setPhone] = useState(user?.phone || '');
+  const [phone, setPhone] = useState((user?.phone || '').replace(/\D/g, '').slice(0, 10));
   const [savingProfile, setSavingProfile] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState('');
@@ -21,6 +21,11 @@ export default function Profile() {
     e.preventDefault();
     if (!name.trim()) {
       toast.error('Name cannot be empty.');
+      return;
+    }
+    const cleanPhone = phone.trim();
+    if (cleanPhone && !/^\d{10}$/.test(cleanPhone)) {
+      toast.error('Mobile number must be exactly 10 digits.');
       return;
     }
 
@@ -118,12 +123,16 @@ export default function Profile() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700">Phone Number</label>
+            <label className="block text-sm font-medium text-gray-700">
+              Mobile Number (10 digits)
+            </label>
             <input
-              type="text"
+              type="tel"
+              inputMode="numeric"
+              maxLength={10}
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="+91 98765 00000"
+              onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+              placeholder="9876543210"
               className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
             />
           </div>

@@ -117,7 +117,7 @@ export default function Employees() {
       role: u.role || 'employee',
       department: u.department || '',
       designation: u.designation || '',
-      phone: u.phone || '',
+      phone: (u.phone || '').replace(/\D/g, '').slice(0, 10),
     });
     setFormError('');
     setIsModalOpen(true);
@@ -137,6 +137,11 @@ export default function Employees() {
     }
     if (!editingUser && form.password.length < 6) {
       setFormError('Password must be at least 6 characters long.');
+      return;
+    }
+    const cleanPhone = form.phone.trim();
+    if ((!editingUser || cleanPhone) && !/^\d{10}$/.test(cleanPhone)) {
+      setFormError('Mobile number must be exactly 10 digits.');
       return;
     }
 
@@ -238,11 +243,10 @@ export default function Employees() {
       header: 'Status',
       render: (u) => (
         <span
-          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${
-            u.isActive
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${u.isActive
               ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
               : 'bg-red-50 text-red-700 ring-red-600/20'
-          }`}
+            }`}
         >
           {u.isActive ? 'Active' : 'Inactive'}
         </span>
@@ -282,15 +286,14 @@ export default function Employees() {
                 isSelf
                   ? 'Cannot deactivate your own account'
                   : u.isActive
-                  ? 'Deactivate employee'
-                  : 'Activate employee'
+                    ? 'Deactivate employee'
+                    : 'Activate employee'
               }
               aria-label={u.isActive ? `Deactivate ${u.name}` : `Activate ${u.name}`}
-              className={`rounded-md p-1.5 disabled:opacity-30 disabled:cursor-not-allowed ${
-                u.isActive
+              className={`rounded-md p-1.5 disabled:opacity-30 disabled:cursor-not-allowed ${u.isActive
                   ? 'text-gray-500 hover:bg-amber-50 hover:text-amber-600'
                   : 'text-emerald-600 hover:bg-emerald-50'
-              }`}
+                }`}
             >
               {u.isActive ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
             </button>
@@ -330,7 +333,7 @@ export default function Employees() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
           >
             <Plus className="h-4 w-4" />
             Add Employee
@@ -506,12 +509,21 @@ export default function Employees() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Phone</label>
+              <label className="block text-sm font-medium text-gray-700">
+                Mobile Number {!editingUser ? '*' : ''} (10 digits)
+              </label>
               <input
-                type="text"
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
                 value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder="+91 98765 00000"
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    phone: e.target.value.replace(/\D/g, '').slice(0, 10),
+                  })
+                }
+                placeholder="9876543210"
                 className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
               />
             </div>

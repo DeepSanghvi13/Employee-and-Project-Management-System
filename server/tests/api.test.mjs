@@ -97,7 +97,7 @@ test('Phase 2: Employee can update own name/phone but not role/email/isActive', 
   const allowed = await api(`/users/${employeeId}`, {
     method: 'PUT',
     token: employeeToken,
-    body: { name: 'Rahul S.', phone: '+91 99999 88888' },
+    body: { name: 'Rahul S.', phone: '9999988888' },
   });
   assert.equal(allowed.status, 200);
   assert.equal(allowed.data.user.name, 'Rahul S.');
@@ -315,4 +315,108 @@ test('Phase 9: Admin can export employee Excel report while employees get 403', 
   );
   const buffer = await adminRes.arrayBuffer();
   assert.ok(buffer.byteLength > 1000);
+});
+
+test('Phone 10-digit validation and automatic project status transitions', async () => {
+  const badPhone = await api('/users', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      name: 'Bad Phone User',
+      email: 'badphone@prazeon.test',
+      password: 'Password123',
+      phone: '12345',
+    },
+  });
+  assert.equal(badPhone.status, 400);
+  assert.match(badPhone.data.message, /10 digits/i);
+
+  const goodPhone = await api('/users', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      name: 'Good Phone User',
+      email: 'goodphone@prazeon.test',
+      password: 'Password123',
+      phone: '9876543210',
+    },
+  });
+  assert.equal(goodPhone.status, 201);
+  const goodUserId = goodPhone.data.user._id;
+
+  const projRes = await api('/projects', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      name: 'Auto Status Project',
+      deadline: new Date(Date.now() + 10 * 86400000).toISOString(),
+      priority: 'High',
+      status: 'Not Started',
+      members: [employeeId],
+    },
+  });
+  assert.equal(projRes.status, 201);
+  assert.equal(projRes.data.project.status, 'Not Started');
+  const projectId = projRes.data.project._id;
+
+  const taskRes = await api('/tasks', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      title: 'Single Task',
+      project: projectId,
+      assignedTo: employeeId,
+      priority: 'High',
+    },
+  });
+  assert.equal(taskRes.status, 201);
+  const taskId = taskRes.data.task._id;
+
+  // Starting task moves project from Not Started -> Active
+  await api(`/tasks/${taskId}/status`, {
+    method: 'PATCH',
+    token: employeeToken,
+    body: { status: 'In Progress' },
+  });
+  const activeProj = await api(`/projects/${projectId}`, { token: employeeToken });
+  assert.equal(activeProj.data.project.status, 'Active');
+
+  // Completing all tasks moves project -> Completed
+  await api(`/tasks/${taskId}/status`, {
+    method: 'PATCH',
+    token: employeeToken,
+    body: { status: 'Completed', remarks: 'Done' },
+  });
+  const completedProj = await api(`/projects/${projectId}`, { token: employeeToken });
+  assert.equal(completedProj.data.project.status, 'Completed');
+  assert.equal(completedProj.data.project.progress, 100);
+
+  // Reopening the only task to Pending moves project back -> Not Started
+  await api(`/tasks/${taskId}/status`, {
+    method: 'PATCH',
+    token: employeeToken,
+    body: { status: 'Pending' },
+  });
+  const reopenedProj = await api(`/projects/${projectId}`, { token: employeeToken });
+  assert.equal(reopenedProj.data.project.status, 'Not Started');
+
+  // Stale incomplete project (>7 days old) transitions to On Hold
+  const ProjectModel = mongoose.models.Project;
+  const TaskModel = mongoose.models.Task;
+  const tenDaysAgo = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);
+  await ProjectModel.updateOne(
+    { _id: projectId },
+    { $set: { updatedAt: tenDaysAgo } },
+    { timestamps: false }
+  );
+  await TaskModel.updateOne(
+    { _id: taskId },
+    { $set: { updatedAt: tenDaysAgo } },
+    { timestamps: false }
+  );
+  const staleProj = await api(`/projects/${projectId}`, { token: employeeToken });
+  assert.equal(staleProj.data.project.status, 'On Hold');
+
+  await api(`/projects/${projectId}`, { method: 'DELETE', token: adminToken });
+  await api(`/users/${goodUserId}`, { method: 'DELETE', token: adminToken });
 });

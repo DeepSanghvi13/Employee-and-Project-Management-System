@@ -3,6 +3,7 @@ import Project from '../models/Project.js';
 import Task from '../models/Task.js';
 import ActivityLog from '../models/ActivityLog.js';
 import { getProjectTaskStatsMap } from './projectController.js';
+import { syncProjectStatuses } from '../utils/syncProjectStatus.js';
 
 /**
  * GET /api/dashboard/admin (Admin only)
@@ -11,6 +12,8 @@ import { getProjectTaskStatsMap } from './projectController.js';
 export const getAdminDashboard = async (_req, res, next) => {
   try {
     const now = new Date();
+    const allProjectIds = await Project.find().select('_id');
+    await syncProjectStatuses(allProjectIds.map((p) => p._id));
 
     const [
       totalEmployees,
@@ -95,6 +98,8 @@ export const getAdminDashboard = async (_req, res, next) => {
 export const getEmployeeDashboard = async (req, res, next) => {
   try {
     const userId = req.user._id;
+    const memberProjectIds = await Project.find({ members: userId }).select('_id');
+    await syncProjectStatuses(memberProjectIds.map((p) => p._id));
 
     const [projects, taskStatusAgg, upcomingDeadlines] = await Promise.all([
       Project.find({ members: userId })

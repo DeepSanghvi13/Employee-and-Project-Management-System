@@ -62,7 +62,7 @@ export default function EmployeeDashboard() {
           </Link>
           <Link
             to="/employee/tasks"
-            className="inline-flex items-center justify-center rounded-md bg-blue-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
           >
             My Tasks
           </Link>
@@ -187,11 +187,10 @@ export default function EmployeeDashboard() {
                     <div className="text-right shrink-0 space-y-1">
                       <StatusBadge status={t.status} />
                       <p
-                        className={`text-xs ${
-                          overdue
-                            ? 'font-medium text-red-600 dark:text-red-400'
-                            : 'text-gray-500 dark:text-gray-400'
-                        }`}
+                        className={`text-xs ${overdue
+                          ? 'font-medium text-red-600 dark:text-red-400'
+                          : 'text-gray-500 dark:text-gray-400'
+                          }`}
                       >
                         {formatDate(t.deadline)} {overdue ? '(Overdue)' : ''}
                       </p>

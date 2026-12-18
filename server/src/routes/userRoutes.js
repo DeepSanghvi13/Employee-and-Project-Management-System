@@ -36,7 +36,11 @@ router.post(
       .withMessage('Role must be admin or employee.'),
     body('department').optional().isString().trim(),
     body('designation').optional().isString().trim(),
-    body('phone').optional().isString().trim(),
+    body('phone')
+      .optional({ values: 'falsy' })
+      .trim()
+      .matches(/^\d{10}$/)
+      .withMessage('Mobile number must be exactly 10 digits.'),
   ],
   validate,
   createUser
@@ -56,7 +60,11 @@ router.put(
     body('isActive').optional().isBoolean().withMessage('isActive must be a boolean.'),
     body('department').optional().isString().trim(),
     body('designation').optional().isString().trim(),
-    body('phone').optional().isString().trim(),
+    body('phone')
+      .optional({ values: 'falsy' })
+      .trim()
+      .matches(/^\d{10}$/)
+      .withMessage('Mobile number must be exactly 10 digits.'),
   ],
   validate,
   updateUser

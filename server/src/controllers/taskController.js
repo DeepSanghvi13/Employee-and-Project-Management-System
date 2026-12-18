@@ -2,6 +2,7 @@ import Task from '../models/Task.js';
 import Project from '../models/Project.js';
 import User from '../models/User.js';
 import logActivity from '../utils/logActivity.js';
+import { syncProjectStatusOnTaskChange } from '../utils/syncProjectStatus.js';
 
 /**
  * Ensure the assignee exists and is automatically added to project.members if missing.
@@ -105,6 +106,8 @@ export const createTask = async (req, res, next) => {
     await task.populate('assignedTo', 'name email department designation');
     await task.populate('createdBy', 'name email');
 
+    await syncProjectStatusOnTaskChange(project);
+
     await logActivity({
       user: req.user._id,
       action: 'CREATE',
@@ -190,6 +193,8 @@ export const updateTask = async (req, res, next) => {
     }
 
     await task.save();
+    await syncProjectStatusOnTaskChange(task.project);
+
     await task.populate('project', 'name deadline status priority');
     await task.populate('assignedTo', 'name email department designation');
     await task.populate('createdBy', 'name email');
@@ -251,6 +256,8 @@ export const updateTaskStatus = async (req, res, next) => {
     task.status = status;
     await task.save();
 
+    await syncProjectStatusOnTaskChange(task.project);
+
     await task.populate('project', 'name deadline status priority');
     await task.populate('assignedTo', 'name email department designation');
     await task.populate('createdBy', 'name email');
@@ -279,7 +286,9 @@ export const deleteTask = async (req, res, next) => {
       return res.status(404).json({ message: 'Task not found.' });
     }
 
+    const projectId = task.project;
     await task.deleteOne();
+    await syncProjectStatusOnTaskChange(projectId);
 
     await logActivity({
       user: req.user._id,

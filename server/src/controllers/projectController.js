@@ -3,6 +3,7 @@ import Project from '../models/Project.js';
 import Task from '../models/Task.js';
 import User from '../models/User.js';
 import logActivity from '../utils/logActivity.js';
+import { syncProjectStatuses } from '../utils/syncProjectStatus.js';
 
 /**
  * Aggregate task counts per project ID and return a Map<projectId, stats>.
@@ -80,6 +81,11 @@ export const getProjects = async (req, res, next) => {
       filter.priority = priority.trim();
     }
 
+    const projectsToSync = await Project.find(
+      req.user.role !== 'admin' ? { members: req.user._id } : {}
+    ).select('_id');
+    await syncProjectStatuses(projectsToSync.map((p) => p._id));
+
     const projects = await Project.find(filter)
       .populate('members', 'name email department designation isActive')
       .populate('createdBy', 'name email')
@@ -143,6 +149,8 @@ export const createProject = async (req, res, next) => {
  */
 export const getProjectById = async (req, res, next) => {
   try {
+    await syncProjectStatuses([req.params.id]);
+
     const project = await Project.findById(req.params.id)
       .populate('members', 'name email department designation isActive')
       .populate('createdBy', 'name email');

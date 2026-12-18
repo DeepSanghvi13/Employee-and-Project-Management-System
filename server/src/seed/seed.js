@@ -30,7 +30,7 @@ const seedDatabase = async () => {
       role: 'admin',
       department: 'Management',
       designation: 'Engineering Manager',
-      phone: '+91 98765 00001',
+      phone: '9876500001',
       isActive: true,
     },
     {
@@ -40,7 +40,7 @@ const seedDatabase = async () => {
       role: 'employee',
       department: 'Engineering',
       designation: 'Backend Developer',
-      phone: '+91 98765 11101',
+      phone: '9876511101',
       isActive: true,
     },
     {
@@ -50,7 +50,7 @@ const seedDatabase = async () => {
       role: 'employee',
       department: 'Engineering',
       designation: 'Frontend Developer',
-      phone: '+91 98765 11102',
+      phone: '9876511102',
       isActive: true,
     },
     {
@@ -60,7 +60,7 @@ const seedDatabase = async () => {
       role: 'employee',
       department: 'Design',
       designation: 'UI/UX Designer',
-      phone: '+91 98765 11103',
+      phone: '9876511103',
       isActive: true,
     },
     {
@@ -70,7 +70,7 @@ const seedDatabase = async () => {
       role: 'employee',
       department: 'QA',
       designation: 'QA Engineer',
-      phone: '+91 98765 11104',
+      phone: '9876511104',
       isActive: true,
     },
     {
@@ -80,7 +80,7 @@ const seedDatabase = async () => {
       role: 'employee',
       department: 'Marketing',
       designation: 'Growth Specialist',
-      phone: '+91 98765 11105',
+      phone: '9876511105',
       isActive: false,
     },
   ]);
@@ -281,7 +281,7 @@ const seedDatabase = async () => {
       assignedTo: priya._id,
       deadline: daysFromNow(16),
       priority: 'Medium',
-      status: 'In Progress',
+      status: 'Pending',
       createdBy: admin._id,
     },
     {

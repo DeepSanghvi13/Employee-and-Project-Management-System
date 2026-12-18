@@ -84,7 +84,7 @@ export default function Tasks() {
         setProjects(projRes.data.projects || []);
         setEmployees((userRes.data.users || []).filter((u) => u.role === 'employee'));
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const handleKanbanMove = async (task, nextStatus) => {
@@ -317,9 +317,8 @@ export default function Tasks() {
             <button
               type="button"
               onClick={() => setViewMode('table')}
-              className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium ${
-                viewMode === 'table' ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-100'
-              }`}
+              className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium ${viewMode === 'table' ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-100'
+                }`}
             >
               <LayoutList className="h-3.5 w-3.5" />
               Table
@@ -327,9 +326,8 @@ export default function Tasks() {
             <button
               type="button"
               onClick={() => setViewMode('kanban')}
-              className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium ${
-                viewMode === 'kanban' ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-100'
-              }`}
+              className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium ${viewMode === 'kanban' ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-100'
+                }`}
             >
               <Columns3 className="h-3.5 w-3.5" />
               Kanban
@@ -338,7 +336,7 @@ export default function Tasks() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
           >
             <Plus className="h-4 w-4" />
             New Task
