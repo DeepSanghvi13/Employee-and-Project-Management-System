@@ -14,22 +14,20 @@ export default function ConfirmModal({
   const btnClasses =
     variant === 'danger'
       ? 'bg-red-600 hover:bg-red-700 text-white'
-      : 'bg-indigo-600 hover:bg-indigo-700 text-white';
+      : 'bg-blue-600 hover:bg-blue-700 text-white';
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="max-w-md">
-      <div className="flex items-start gap-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
-          <AlertTriangle className="h-5 w-5" />
-        </div>
-        <p className="text-sm text-slate-600 leading-relaxed">{message}</p>
+      <div className="flex items-start gap-3">
+        <AlertTriangle className="h-5 w-5 shrink-0 text-red-600 mt-0.5" />
+        <p className="text-sm text-gray-600">{message}</p>
       </div>
-      <div className="mt-6 flex justify-end gap-3">
+      <div className="mt-5 flex justify-end gap-2">
         <button
           type="button"
           onClick={onClose}
           disabled={loading}
-          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          className="rounded-md border border-gray-300 bg-white px-3.5 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
         >
           Cancel
         </button>
@@ -37,7 +35,7 @@ export default function ConfirmModal({
           type="button"
           onClick={onConfirm}
           disabled={loading}
-          className={`rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50 ${btnClasses}`}
+          className={`rounded-md px-3.5 py-1.5 text-sm font-medium disabled:opacity-50 ${btnClasses}`}
         >
           {loading ? 'Processing...' : confirmText}
         </button>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Calendar, Plus, Users } from 'lucide-react';
+import { ArrowLeft, Plus } from 'lucide-react';
 import api from '../../api/axios.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { PRIORITIES } from '../../utils/constants.js';
@@ -84,93 +84,77 @@ export default function ProjectDetails() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <Link
         to="/admin/projects"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-indigo-600"
+        className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-blue-600"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to Projects
       </Link>
 
-      {/* Project Header */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="rounded-lg border border-gray-200 bg-white p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-bold text-slate-900">{project.name}</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl font-semibold text-gray-900">{project.name}</h1>
               <PriorityBadge priority={project.priority} />
               <StatusBadge status={project.status} />
             </div>
-            <p className="mt-2 text-sm text-slate-600 max-w-3xl">
+            <p className="mt-1.5 text-sm text-gray-600">
               {project.description || 'No description provided.'}
             </p>
           </div>
-          <div className="text-sm text-slate-600 flex items-center gap-2 shrink-0">
-            <Calendar className="h-4 w-4 text-slate-400" />
-            <span>Deadline: {formatDate(project.deadline)}</span>
-          </div>
+          <span className="text-sm text-gray-600 shrink-0">
+            Deadline: {formatDate(project.deadline)}
+          </span>
         </div>
 
-        <div className="mt-6">
-          <div className="flex items-center justify-between text-sm mb-2">
-            <span className="font-medium text-slate-700">
-              Overall Progress ({project.completedTasks} of {project.totalTasks} tasks completed)
+        <div className="mt-5">
+          <div className="flex items-center justify-between text-xs mb-1.5">
+            <span className="text-gray-600">
+              Progress ({project.completedTasks}/{project.totalTasks} tasks completed)
             </span>
-            <span className="font-bold text-indigo-600">{project.progress}%</span>
+            <span className="font-semibold text-gray-900">{project.progress}%</span>
           </div>
-          <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-gray-100">
             <div
-              className="h-full rounded-full bg-indigo-600 transition-all duration-300"
+              className="h-full rounded-full bg-blue-600"
               style={{ width: `${project.progress}%` }}
             />
           </div>
         </div>
       </div>
 
-      {/* Members */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-        <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2 mb-4">
-          <Users className="h-4.5 w-4.5 text-indigo-600" />
+      <section className="rounded-lg border border-gray-200 bg-white p-5">
+        <h2 className="text-sm font-semibold text-gray-900 mb-3">
           Assigned Members ({project.members?.length || 0})
         </h2>
         {project.members?.length === 0 ? (
-          <p className="text-sm text-slate-500">No members assigned yet.</p>
+          <p className="text-sm text-gray-500">No members assigned yet.</p>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="flex flex-wrap gap-2">
             {project.members.map((m) => (
               <Link
                 key={m._id}
                 to={`/admin/employees/${m._id}`}
-                className="flex items-center justify-between rounded-xl border border-slate-200 p-3 hover:border-indigo-300 transition-colors"
+                className="inline-flex items-center gap-2 rounded-md border border-gray-200 px-3 py-1.5 text-sm text-gray-800 hover:border-blue-400"
               >
-                <div className="min-w-0">
-                  <p className="font-semibold text-sm text-slate-900 truncate">{m.name}</p>
-                  <p className="text-xs text-slate-500 truncate">
-                    {m.designation || m.department || m.email}
-                  </p>
-                </div>
-                <span
-                  className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${
-                    m.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'
-                  }`}
-                >
-                  {m.isActive ? 'Active' : 'Inactive'}
-                </span>
+                <span>{m.name}</span>
+                <span className="text-xs text-gray-500">({m.department || 'Staff'})</span>
               </Link>
             ))}
           </div>
         )}
       </section>
 
-      {/* Project Tasks */}
-      <section className="space-y-4">
+      <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">Project Tasks ({tasks.length})</h2>
+          <h2 className="text-base font-semibold text-gray-900">Tasks ({tasks.length})</h2>
           <button
             type="button"
             onClick={() => setIsTaskModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
           >
             <Plus className="h-4 w-4" />
             Add Task
@@ -178,47 +162,42 @@ export default function ProjectDetails() {
         </div>
 
         {tasks.length === 0 ? (
-          <EmptyState
-            title="No tasks in this project"
-            description="Assign a task to get started."
-          />
+          <EmptyState title="No tasks in this project" description="Assign a task to get started." />
         ) : (
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+              <table className="min-w-full divide-y divide-gray-200 text-left text-sm">
+                <thead className="bg-gray-50 text-xs uppercase text-gray-500">
                   <tr>
-                    <th className="px-4 py-3">Task</th>
-                    <th className="px-4 py-3">Assignee</th>
-                    <th className="px-4 py-3">Priority</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Deadline</th>
-                    <th className="px-4 py-3">Completion Remarks</th>
+                    <th className="px-4 py-2.5">Task</th>
+                    <th className="px-4 py-2.5">Assignee</th>
+                    <th className="px-4 py-2.5">Priority</th>
+                    <th className="px-4 py-2.5">Status</th>
+                    <th className="px-4 py-2.5">Deadline</th>
+                    <th className="px-4 py-2.5">Remarks</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-gray-100">
                   {tasks.map((t) => {
                     const overdue = isOverdue(t.deadline, t.status);
                     return (
                       <tr key={t._id}>
-                        <td className="px-4 py-3 font-medium text-slate-900">{t.title}</td>
-                        <td className="px-4 py-3 text-slate-600">
-                          {t.assignedTo?.name || '—'}
-                        </td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-2.5 font-medium text-gray-900">{t.title}</td>
+                        <td className="px-4 py-2.5 text-gray-600">{t.assignedTo?.name || '—'}</td>
+                        <td className="px-4 py-2.5">
                           <PriorityBadge priority={t.priority} />
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-2.5">
                           <StatusBadge status={t.status} />
                         </td>
                         <td
-                          className={`px-4 py-3 ${
-                            overdue ? 'font-semibold text-red-600' : 'text-slate-600'
+                          className={`px-4 py-2.5 ${
+                            overdue ? 'font-medium text-red-600' : 'text-gray-600'
                           }`}
                         >
                           {formatDate(t.deadline)}
                         </td>
-                        <td className="px-4 py-3 text-slate-500 max-w-xs truncate">
+                        <td className="px-4 py-2.5 text-gray-500 max-w-xs truncate">
                           {t.remarks || '—'}
                         </td>
                       </tr>
@@ -236,31 +215,31 @@ export default function ProjectDetails() {
         onClose={() => setIsTaskModalOpen(false)}
         title="Add Task to Project"
       >
-        <form onSubmit={handleCreateTask} className="space-y-4">
+        <form onSubmit={handleCreateTask} className="space-y-3.5">
           <div>
-            <label className="block text-sm font-medium text-slate-700">Task Title *</label>
+            <label className="block text-sm font-medium text-gray-700">Task Title *</label>
             <input
               type="text"
               value={taskForm.title}
               onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700">Description</label>
+            <label className="block text-sm font-medium text-gray-700">Description</label>
             <textarea
               rows={2}
               value={taskForm.description}
               onChange={(e) => setTaskForm({ ...taskForm, description: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700">Assign To *</label>
+            <label className="block text-sm font-medium text-gray-700">Assign To *</label>
             <select
               value={taskForm.assignedTo}
               onChange={(e) => setTaskForm({ ...taskForm, assignedTo: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
             >
               <option value="">Select employee...</option>
               {employees.map((emp) => (
@@ -270,22 +249,22 @@ export default function ProjectDetails() {
               ))}
             </select>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-slate-700">Deadline</label>
+              <label className="block text-sm font-medium text-gray-700">Deadline</label>
               <input
                 type="date"
                 value={taskForm.deadline}
                 onChange={(e) => setTaskForm({ ...taskForm, deadline: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700">Priority</label>
+              <label className="block text-sm font-medium text-gray-700">Priority</label>
               <select
                 value={taskForm.priority}
                 onChange={(e) => setTaskForm({ ...taskForm, priority: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
               >
                 {PRIORITIES.map((p) => (
                   <option key={p} value={p}>
@@ -295,18 +274,18 @@ export default function ProjectDetails() {
               </select>
             </div>
           </div>
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setIsTaskModalOpen(false)}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-md border border-gray-300 bg-white px-3.5 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="rounded-md bg-blue-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
             >
               {saving ? 'Adding...' : 'Create Task'}
             </button>

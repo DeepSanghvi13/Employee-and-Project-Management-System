@@ -48,9 +48,44 @@ export default function Tasks() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  const [viewMode, setViewMode] = useState('table'); // 'table' | 'kanban'
+  const [viewMode, setViewMode] = useState('table');
   const [completingTask, setCompletingTask] = useState(null);
   const [kanbanRemarks, setKanbanRemarks] = useState('');
+
+  const fetchTasks = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = {};
+      if (search.trim()) params.search = search.trim();
+      if (statusFilter) params.status = statusFilter;
+      if (priorityFilter) params.priority = priorityFilter;
+      if (projectFilter) params.project = projectFilter;
+      if (assigneeFilter) params.assignedTo = assigneeFilter;
+
+      const { data } = await api.get('/tasks', { params });
+      setTasks(data.tasks);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to load tasks.');
+    } finally {
+      setLoading(false);
+    }
+  }, [search, statusFilter, priorityFilter, projectFilter, assigneeFilter, toast]);
+
+  useEffect(() => {
+    fetchTasks();
+  }, [fetchTasks]);
+
+  useEffect(() => {
+    Promise.all([
+      api.get('/projects'),
+      api.get('/users', { params: { limit: 100, isActive: 'true' } }),
+    ])
+      .then(([projRes, userRes]) => {
+        setProjects(projRes.data.projects || []);
+        setEmployees((userRes.data.users || []).filter((u) => u.role === 'employee'));
+      })
+      .catch(() => {});
+  }, []);
 
   const handleKanbanMove = async (task, nextStatus) => {
     if (nextStatus === 'Completed' && !task.remarks?.trim()) {
@@ -90,41 +125,6 @@ export default function Tasks() {
       toast.error(err.response?.data?.message || 'Failed to complete task.');
     }
   };
-
-  const fetchTasks = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = {};
-      if (search.trim()) params.search = search.trim();
-      if (statusFilter) params.status = statusFilter;
-      if (priorityFilter) params.priority = priorityFilter;
-      if (projectFilter) params.project = projectFilter;
-      if (assigneeFilter) params.assignedTo = assigneeFilter;
-
-      const { data } = await api.get('/tasks', { params });
-      setTasks(data.tasks);
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to load tasks.');
-    } finally {
-      setLoading(false);
-    }
-  }, [search, statusFilter, priorityFilter, projectFilter, assigneeFilter, toast]);
-
-  useEffect(() => {
-    fetchTasks();
-  }, [fetchTasks]);
-
-  useEffect(() => {
-    Promise.all([
-      api.get('/projects'),
-      api.get('/users', { params: { limit: 100, isActive: 'true' } }),
-    ])
-      .then(([projRes, userRes]) => {
-        setProjects(projRes.data.projects || []);
-        setEmployees((userRes.data.users || []).filter((u) => u.role === 'employee'));
-      })
-      .catch(() => {});
-  }, []);
 
   const openCreateModal = () => {
     setEditingTask(null);
@@ -216,9 +216,9 @@ export default function Tasks() {
       cellClassName: 'whitespace-normal min-w-[200px]',
       render: (t) => (
         <div>
-          <p className="font-semibold text-slate-900">{t.title}</p>
+          <p className="font-medium text-gray-900">{t.title}</p>
           {t.remarks && (
-            <p className="mt-0.5 text-xs text-slate-500 line-clamp-1">
+            <p className="mt-0.5 text-xs text-gray-500 line-clamp-1">
               Remarks: {t.remarks}
             </p>
           )}
@@ -232,7 +232,7 @@ export default function Tasks() {
         t.project ? (
           <Link
             to={`/admin/projects/${t.project._id}`}
-            className="font-medium text-indigo-600 hover:underline"
+            className="text-blue-600 hover:underline"
           >
             {t.project.name}
           </Link>
@@ -247,7 +247,7 @@ export default function Tasks() {
         t.assignedTo ? (
           <Link
             to={`/admin/employees/${t.assignedTo._id}`}
-            className="text-slate-800 hover:text-indigo-600"
+            className="text-gray-800 hover:text-blue-600"
           >
             {t.assignedTo.name}
           </Link>
@@ -271,7 +271,7 @@ export default function Tasks() {
       render: (t) => {
         const overdue = isOverdue(t.deadline, t.status);
         return (
-          <span className={overdue ? 'font-semibold text-red-600' : 'text-slate-600'}>
+          <span className={overdue ? 'font-medium text-red-600' : 'text-gray-600'}>
             {formatDate(t.deadline)} {overdue ? '(Overdue)' : ''}
           </span>
         );
@@ -288,7 +288,7 @@ export default function Tasks() {
             type="button"
             onClick={() => openEditModal(t)}
             aria-label={`Edit ${t.title}`}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-indigo-600"
+            className="rounded-md p-1.5 text-gray-500 hover:bg-gray-100 hover:text-blue-600"
           >
             <Pencil className="h-4 w-4" />
           </button>
@@ -296,7 +296,7 @@ export default function Tasks() {
             type="button"
             onClick={() => setDeleteTarget(t)}
             aria-label={`Delete ${t.title}`}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600"
+            className="rounded-md p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600"
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -306,23 +306,19 @@ export default function Tasks() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Tasks</h1>
-          <p className="text-sm text-slate-500">
-            Assign tasks to employees, set deadlines, and monitor completion progress.
-          </p>
+          <h1 className="text-xl font-semibold text-gray-900">Tasks</h1>
+          <p className="text-sm text-gray-500">Assign tasks and track completion status.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+          <div className="inline-flex rounded-md border border-gray-300 bg-white p-0.5">
             <button
               type="button"
               onClick={() => setViewMode('table')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                viewMode === 'table'
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-slate-600 hover:bg-slate-100'
+              className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium ${
+                viewMode === 'table' ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-100'
               }`}
             >
               <LayoutList className="h-3.5 w-3.5" />
@@ -331,10 +327,8 @@ export default function Tasks() {
             <button
               type="button"
               onClick={() => setViewMode('kanban')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                viewMode === 'kanban'
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-slate-600 hover:bg-slate-100'
+              className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium ${
+                viewMode === 'kanban' ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-100'
               }`}
             >
               <Columns3 className="h-3.5 w-3.5" />
@@ -344,7 +338,7 @@ export default function Tasks() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
             <Plus className="h-4 w-4" />
             New Task
@@ -353,22 +347,22 @@ export default function Tasks() {
       </div>
 
       {/* Filters */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 rounded-lg border border-gray-200 bg-white p-3 sm:grid-cols-2 lg:grid-cols-5">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search tasks..."
-            className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-md border border-gray-300 py-1.5 pl-9 pr-3 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label="Filter by status"
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
         >
           <option value="">All Statuses</option>
           {TASK_STATUSES.map((s) => (
@@ -381,7 +375,7 @@ export default function Tasks() {
           value={priorityFilter}
           onChange={(e) => setPriorityFilter(e.target.value)}
           aria-label="Filter by priority"
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
         >
           <option value="">All Priorities</option>
           {PRIORITIES.map((p) => (
@@ -394,7 +388,7 @@ export default function Tasks() {
           value={projectFilter}
           onChange={(e) => setProjectFilter(e.target.value)}
           aria-label="Filter by project"
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
         >
           <option value="">All Projects</option>
           {projects.map((p) => (
@@ -407,7 +401,7 @@ export default function Tasks() {
           value={assigneeFilter}
           onChange={(e) => setAssigneeFilter(e.target.value)}
           aria-label="Filter by assignee"
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
         >
           <option value="">All Employees</option>
           {employees.map((emp) => (
@@ -422,7 +416,7 @@ export default function Tasks() {
         <Loader label="Loading tasks..." />
       ) : tasks.length === 0 ? (
         <EmptyState
-          title="No tasks match your filters"
+          title="No tasks found"
           description="Create a new task or reset your filters."
         />
       ) : viewMode === 'kanban' ? (
@@ -431,44 +425,43 @@ export default function Tasks() {
         <Table columns={columns} data={tasks} />
       )}
 
-      {/* Create / Edit Task Modal */}
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title={editingTask ? 'Edit Task' : 'Create Task'}
         maxWidth="max-w-xl"
       >
-        <form onSubmit={handleSave} className="space-y-4">
+        <form onSubmit={handleSave} className="space-y-3.5">
           {formError && (
-            <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 border border-red-200">
+            <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 border border-red-200">
               {formError}
             </p>
           )}
           <div>
-            <label className="block text-sm font-medium text-slate-700">Task Title *</label>
+            <label className="block text-sm font-medium text-gray-700">Task Title *</label>
             <input
               type="text"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700">Description</label>
+            <label className="block text-sm font-medium text-gray-700">Description</label>
             <textarea
               rows={2}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
             />
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-slate-700">Project *</label>
+              <label className="block text-sm font-medium text-gray-700">Project *</label>
               <select
                 value={form.project}
                 onChange={(e) => setForm({ ...form, project: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
               >
                 <option value="">Select project...</option>
                 {projects.map((p) => (
@@ -479,11 +472,11 @@ export default function Tasks() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700">Assign To *</label>
+              <label className="block text-sm font-medium text-gray-700">Assign To *</label>
               <select
                 value={form.assignedTo}
                 onChange={(e) => setForm({ ...form, assignedTo: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
               >
                 <option value="">Select employee...</option>
                 {employees.map((emp) => (
@@ -495,22 +488,22 @@ export default function Tasks() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="block text-sm font-medium text-slate-700">Deadline</label>
+              <label className="block text-sm font-medium text-gray-700">Deadline</label>
               <input
                 type="date"
                 value={form.deadline}
                 onChange={(e) => setForm({ ...form, deadline: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700">Priority</label>
+              <label className="block text-sm font-medium text-gray-700">Priority</label>
               <select
                 value={form.priority}
                 onChange={(e) => setForm({ ...form, priority: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
               >
                 {PRIORITIES.map((p) => (
                   <option key={p} value={p}>
@@ -520,11 +513,11 @@ export default function Tasks() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700">Status</label>
+              <label className="block text-sm font-medium text-gray-700">Status</label>
               <select
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
               >
                 {TASK_STATUSES.map((s) => (
                   <option key={s} value={s}>
@@ -537,7 +530,7 @@ export default function Tasks() {
 
           {form.status === 'Completed' && (
             <div>
-              <label className="block text-sm font-medium text-slate-700">
+              <label className="block text-sm font-medium text-gray-700">
                 Completion Remarks *
               </label>
               <textarea
@@ -545,23 +538,23 @@ export default function Tasks() {
                 value={form.remarks}
                 onChange={(e) => setForm({ ...form, remarks: e.target.value })}
                 placeholder="Describe what was completed..."
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
               />
             </div>
           )}
 
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-md border border-gray-300 bg-white px-3.5 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="rounded-md bg-blue-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
             >
               {saving ? 'Saving...' : editingTask ? 'Update Task' : 'Create Task'}
             </button>
@@ -583,29 +576,29 @@ export default function Tasks() {
         onClose={() => setCompletingTask(null)}
         title="Completion Remarks Required"
       >
-        <form onSubmit={handleKanbanComplete} className="space-y-4">
-          <p className="text-sm text-slate-600">
+        <form onSubmit={handleKanbanComplete} className="space-y-3.5">
+          <p className="text-sm text-gray-600">
             Provide completion remarks for <strong>{completingTask?.title}</strong> before
-            moving it to Completed.
+            marking it Completed.
           </p>
           <textarea
             rows={3}
             value={kanbanRemarks}
             onChange={(e) => setKanbanRemarks(e.target.value)}
             placeholder="Enter completion remarks..."
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
           />
-          <div className="flex justify-end gap-3">
+          <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setCompletingTask(null)}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-md border border-gray-300 bg-white px-3.5 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+              className="rounded-md bg-emerald-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-emerald-700"
             >
               Mark Completed
             </button>

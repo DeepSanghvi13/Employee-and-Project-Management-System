@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Mail, Phone, Building2, Briefcase, Calendar } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import api from '../../api/axios.js';
 import Loader from '../../components/Loader.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
@@ -37,21 +37,20 @@ export default function EmployeeProfile() {
   const { user, projects = [], tasks = [] } = profile;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <Link
         to="/admin/employees"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-indigo-600"
+        className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-blue-600"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to Employees
       </Link>
 
-      {/* Profile Header Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rounded-lg border border-gray-200 bg-white p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold text-slate-900">{user.name}</h1>
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-xl font-semibold text-gray-900">{user.name}</h1>
               <span
                 className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${
                   user.isActive
@@ -62,63 +61,52 @@ export default function EmployeeProfile() {
                 {user.isActive ? 'Active' : 'Inactive'}
               </span>
             </div>
-            <p className="mt-1 text-sm text-slate-500 capitalize">
+            <p className="mt-1 text-sm text-gray-500 capitalize">
               {user.designation || 'Team Member'} • {user.role}
             </p>
           </div>
-          <div className="flex gap-4 text-center">
-            <div className="rounded-xl bg-slate-50 px-4 py-2 border border-slate-100">
-              <p className="text-lg font-bold text-slate-900">{projects.length}</p>
-              <p className="text-xs text-slate-500">Projects</p>
-            </div>
-            <div className="rounded-xl bg-slate-50 px-4 py-2 border border-slate-100">
-              <p className="text-lg font-bold text-slate-900">{tasks.length}</p>
-              <p className="text-xs text-slate-500">Tasks</p>
-            </div>
+          <div className="text-sm text-gray-600">
+            {projects.length} projects • {tasks.length} tasks
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2 lg:grid-cols-4 text-sm">
-          <div className="flex items-center gap-2.5 text-slate-600">
-            <Mail className="h-4 w-4 text-slate-400" />
-            <span className="truncate">{user.email}</span>
+        <div className="mt-4 grid grid-cols-1 gap-3 border-t border-gray-100 pt-4 sm:grid-cols-2 lg:grid-cols-4 text-sm">
+          <div>
+            <p className="text-xs text-gray-500">Email</p>
+            <p className="text-gray-800 truncate">{user.email}</p>
           </div>
-          <div className="flex items-center gap-2.5 text-slate-600">
-            <Phone className="h-4 w-4 text-slate-400" />
-            <span>{user.phone || 'Not provided'}</span>
+          <div>
+            <p className="text-xs text-gray-500">Phone</p>
+            <p className="text-gray-800">{user.phone || 'Not provided'}</p>
           </div>
-          <div className="flex items-center gap-2.5 text-slate-600">
-            <Building2 className="h-4 w-4 text-slate-400" />
-            <span>{user.department || 'No department'}</span>
+          <div>
+            <p className="text-xs text-gray-500">Department</p>
+            <p className="text-gray-800">{user.department || '—'}</p>
           </div>
-          <div className="flex items-center gap-2.5 text-slate-600">
-            <Calendar className="h-4 w-4 text-slate-400" />
-            <span>Joined {formatDate(user.createdAt)}</span>
+          <div>
+            <p className="text-xs text-gray-500">Joined</p>
+            <p className="text-gray-800">{formatDate(user.createdAt)}</p>
           </div>
         </div>
       </div>
 
-      {/* Assigned Projects */}
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
-          <Briefcase className="h-5 w-5 text-indigo-600" />
-          Assigned Projects
-        </h2>
+        <h2 className="text-base font-semibold text-gray-900">Assigned Projects</h2>
         {projects.length === 0 ? (
-          <EmptyState title="No assigned projects" description="This employee is not on any projects yet." />
+          <EmptyState title="No assigned projects" description="Not assigned to any projects yet." />
         ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {projects.map((p) => (
               <Link
                 key={p._id}
                 to={`/admin/projects/${p._id}`}
-                className="rounded-xl border border-slate-200 bg-white p-4 hover:border-indigo-300 transition-colors"
+                className="rounded-lg border border-gray-200 bg-white p-4 hover:border-blue-400"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-semibold text-slate-900">{p.name}</h3>
+                  <h3 className="text-sm font-medium text-gray-900">{p.name}</h3>
                   <StatusBadge status={p.status} />
                 </div>
-                <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
+                <div className="mt-2 flex items-center justify-between text-xs text-gray-500">
                   <PriorityBadge priority={p.priority} />
                   <span>Deadline: {formatDate(p.deadline)}</span>
                 </div>
@@ -128,38 +116,37 @@ export default function EmployeeProfile() {
         )}
       </section>
 
-      {/* Assigned Tasks */}
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-900">Assigned Tasks</h2>
+        <h2 className="text-base font-semibold text-gray-900">Assigned Tasks</h2>
         {tasks.length === 0 ? (
-          <EmptyState title="No assigned tasks" description="No tasks have been assigned to this employee." />
+          <EmptyState title="No assigned tasks" description="No tasks assigned yet." />
         ) : (
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+              <table className="min-w-full divide-y divide-gray-200 text-left text-sm">
+                <thead className="bg-gray-50 text-xs uppercase text-gray-500">
                   <tr>
-                    <th className="px-4 py-3">Task</th>
-                    <th className="px-4 py-3">Project</th>
-                    <th className="px-4 py-3">Priority</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Deadline</th>
-                    <th className="px-4 py-3">Remarks</th>
+                    <th className="px-4 py-2.5">Task</th>
+                    <th className="px-4 py-2.5">Project</th>
+                    <th className="px-4 py-2.5">Priority</th>
+                    <th className="px-4 py-2.5">Status</th>
+                    <th className="px-4 py-2.5">Deadline</th>
+                    <th className="px-4 py-2.5">Remarks</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-gray-100">
                   {tasks.map((t) => (
                     <tr key={t._id}>
-                      <td className="px-4 py-3 font-medium text-slate-900">{t.title}</td>
-                      <td className="px-4 py-3 text-slate-600">{t.project?.name || '—'}</td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-2.5 font-medium text-gray-900">{t.title}</td>
+                      <td className="px-4 py-2.5 text-gray-600">{t.project?.name || '—'}</td>
+                      <td className="px-4 py-2.5">
                         <PriorityBadge priority={t.priority} />
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-2.5">
                         <StatusBadge status={t.status} />
                       </td>
-                      <td className="px-4 py-3 text-slate-600">{formatDate(t.deadline)}</td>
-                      <td className="px-4 py-3 text-slate-500 max-w-xs truncate">
+                      <td className="px-4 py-2.5 text-gray-600">{formatDate(t.deadline)}</td>
+                      <td className="px-4 py-2.5 text-gray-500 max-w-xs truncate">
                         {t.remarks || '—'}
                       </td>
                     </tr>

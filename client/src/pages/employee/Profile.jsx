@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { User, Lock, Save, ShieldCheck } from 'lucide-react';
 import api from '../../api/axios.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -73,132 +72,116 @@ export default function Profile() {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-5 max-w-4xl">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">My Profile</h1>
-        <p className="text-sm text-slate-500">
-          View your account details, update contact info, and manage your password.
-        </p>
+        <h1 className="text-xl font-semibold text-gray-900">My Profile</h1>
+        <p className="text-sm text-gray-500">Manage your personal details and password.</p>
       </div>
 
-      {/* Account Summary */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-        <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 mb-4">
-          <ShieldCheck className="h-4.5 w-4.5 text-indigo-600" />
-          <span>Organization Details (Managed by Admin)</span>
-        </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 text-sm">
+      <div className="rounded-lg border border-gray-200 bg-white p-5">
+        <h2 className="text-sm font-semibold text-gray-900 mb-3">Account Information</h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 text-sm">
           <div>
-            <p className="text-xs text-slate-500">Email</p>
-            <p className="font-medium text-slate-900 truncate">{user?.email}</p>
+            <p className="text-xs text-gray-500">Email</p>
+            <p className="text-gray-900 truncate">{user?.email}</p>
           </div>
           <div>
-            <p className="text-xs text-slate-500">Department</p>
-            <p className="font-medium text-slate-900">{user?.department || '—'}</p>
+            <p className="text-xs text-gray-500">Department</p>
+            <p className="text-gray-900">{user?.department || '—'}</p>
           </div>
           <div>
-            <p className="text-xs text-slate-500">Designation</p>
-            <p className="font-medium text-slate-900">{user?.designation || '—'}</p>
+            <p className="text-xs text-gray-500">Designation</p>
+            <p className="text-gray-900">{user?.designation || '—'}</p>
           </div>
           <div>
-            <p className="text-xs text-slate-500">Member Since</p>
-            <p className="font-medium text-slate-900">{formatDate(user?.createdAt)}</p>
+            <p className="text-xs text-gray-500">Joined</p>
+            <p className="text-gray-900">{formatDate(user?.createdAt)}</p>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {/* Edit Personal Details */}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <form
           onSubmit={handleProfileSave}
-          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4"
+          className="rounded-lg border border-gray-200 bg-white p-5 space-y-3.5"
         >
-          <div className="flex items-center gap-2 text-base font-semibold text-slate-900">
-            <User className="h-4.5 w-4.5 text-indigo-600" />
-            <h2>Personal Information</h2>
-          </div>
+          <h2 className="text-sm font-semibold text-gray-900">Personal Details</h2>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">Full Name *</label>
+            <label className="block text-sm font-medium text-gray-700">Full Name *</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">Phone Number</label>
+            <label className="block text-sm font-medium text-gray-700">Phone Number</label>
             <input
               type="text"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+91 98765 00000"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
             />
           </div>
 
           <button
             type="submit"
             disabled={savingProfile}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
           >
-            <Save className="h-4 w-4" />
             {savingProfile ? 'Saving...' : 'Save Profile'}
           </button>
         </form>
 
-        {/* Change Password */}
         <form
           onSubmit={handlePasswordChange}
-          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4"
+          className="rounded-lg border border-gray-200 bg-white p-5 space-y-3.5"
         >
-          <div className="flex items-center gap-2 text-base font-semibold text-slate-900">
-            <Lock className="h-4.5 w-4.5 text-indigo-600" />
-            <h2>Change Password</h2>
-          </div>
+          <h2 className="text-sm font-semibold text-gray-900">Change Password</h2>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">Current Password *</label>
+            <label className="block text-sm font-medium text-gray-700">Current Password *</label>
             <input
               type="password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-sm font-medium text-gray-700">
               New Password * (min 6 chars)
             </label>
             <input
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-sm font-medium text-gray-700">
               Confirm New Password *
             </label>
             <input
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
             />
           </div>
 
           <button
             type="submit"
             disabled={savingPassword}
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+            className="rounded-md bg-gray-800 px-4 py-2 text-sm font-medium text-white hover:bg-gray-900 disabled:opacity-50"
           >
-            <Lock className="h-4 w-4" />
             {savingPassword ? 'Updating...' : 'Update Password'}
           </button>
         </form>

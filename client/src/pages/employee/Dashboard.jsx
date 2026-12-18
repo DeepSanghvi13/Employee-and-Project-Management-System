@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FolderKanban, CheckSquare, Clock, CheckCircle2, Calendar, ArrowRight } from 'lucide-react';
+import { FolderKanban, CheckSquare, Clock, CheckCircle2 } from 'lucide-react';
 import api from '../../api/axios.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -31,7 +31,7 @@ export default function EmployeeDashboard() {
     fetchDashboard();
   }, [toast]);
 
-  if (loading) return <Loader label="Loading your dashboard..." />;
+  if (loading) return <Loader label="Loading dashboard..." />;
   if (!data) {
     return (
       <EmptyState
@@ -43,36 +43,46 @@ export default function EmployeeDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Welcome, {user?.name}</h1>
-          <p className="text-sm text-slate-500">
-            Track your assigned projects, upcoming deadlines, and active tasks.
+          <h1 className="text-xl font-semibold text-gray-900 dark:text-white">
+            Welcome, {user?.name}
+          </h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Your assigned projects, tasks, and deadlines.
           </p>
         </div>
-        <Link
-          to="/employee/tasks"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition-colors self-start sm:self-auto"
-        >
-          Update My Tasks
-          <ArrowRight className="h-4 w-4" />
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/employee/projects"
+            className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+          >
+            <FolderKanban className="h-4 w-4" />
+            My Projects
+          </Link>
+          <Link
+            to="/employee/tasks"
+            className="inline-flex items-center justify-center rounded-md bg-blue-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          >
+            My Tasks
+          </Link>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title="Assigned Projects"
           value={data.assignedProjects.length}
           subtitle="Active memberships"
           icon={FolderKanban}
-          accent="indigo"
+          accent="blue"
         />
         <StatCard
           title="Total Tasks"
           value={data.totalTasks}
           subtitle={`${data.inProgress} in progress`}
           icon={CheckSquare}
-          accent="blue"
+          accent="gray"
         />
         <StatCard
           title="Pending Tasks"
@@ -84,20 +94,19 @@ export default function EmployeeDashboard() {
         <StatCard
           title="Completed Tasks"
           value={data.completed}
-          subtitle="Finished with remarks"
+          subtitle="Finished"
           icon={CheckCircle2}
           accent="emerald"
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Assigned Projects */}
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <section className="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-semibold text-slate-900">My Assigned Projects</h2>
+            <h2 className="text-sm font-semibold text-gray-900 dark:text-white">My Projects</h2>
             <Link
               to="/employee/projects"
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+              className="text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
             >
               View all
             </Link>
@@ -105,29 +114,33 @@ export default function EmployeeDashboard() {
           {data.assignedProjects.length === 0 ? (
             <EmptyState
               title="No projects assigned"
-              description="You will see projects here once an admin assigns you."
+              description="Projects assigned to you will appear here."
             />
           ) : (
-            <div className="space-y-4">
+            <div className="divide-y divide-gray-100 dark:divide-gray-800">
               {data.assignedProjects.map((proj) => (
-                <div
-                  key={proj._id}
-                  className="rounded-xl border border-slate-100 bg-slate-50/70 p-4"
-                >
+                <div key={proj._id} className="py-3 first:pt-0 last:pb-0">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-semibold text-sm text-slate-900">{proj.name}</p>
+                    <Link
+                      to={`/employee/projects/${proj._id}`}
+                      className="text-sm font-medium text-gray-900 hover:text-blue-600 dark:text-gray-100 dark:hover:text-blue-400"
+                    >
+                      {proj.name}
+                    </Link>
                     <StatusBadge status={proj.status} />
                   </div>
-                  <div className="mt-3 flex items-center gap-3">
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200">
+                  <div className="mt-2 flex items-center gap-3">
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
                       <div
-                        className="h-full rounded-full bg-indigo-600"
+                        className="h-full rounded-full bg-blue-600"
                         style={{ width: `${proj.progress}%` }}
                       />
                     </div>
-                    <span className="text-xs font-semibold text-slate-700">{proj.progress}%</span>
+                    <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                      {proj.progress}%
+                    </span>
                   </div>
-                  <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
+                  <div className="mt-1.5 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
                     <PriorityBadge priority={proj.priority} />
                     <span>Due: {formatDate(proj.deadline)}</span>
                   </div>
@@ -137,13 +150,14 @@ export default function EmployeeDashboard() {
           )}
         </section>
 
-        {/* Upcoming Deadlines */}
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+        <section className="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-semibold text-slate-900">Upcoming Task Deadlines</h2>
+            <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
+              Upcoming Deadlines
+            </h2>
             <Link
               to="/employee/tasks"
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+              className="text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
             >
               Go to tasks
             </Link>
@@ -154,26 +168,31 @@ export default function EmployeeDashboard() {
               description="All your deadline-bound tasks are completed."
             />
           ) : (
-            <div className="space-y-3">
+            <div className="divide-y divide-gray-100 dark:divide-gray-800">
               {data.upcomingDeadlines.map((t) => {
                 const overdue = isOverdue(t.deadline, t.status);
                 return (
                   <div
                     key={t._id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 p-3.5"
+                    className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-slate-900">{t.title}</p>
-                      <p className="text-xs text-slate-500">{t.project?.name || 'Project'}</p>
+                      <p className="truncate text-sm font-medium text-gray-900 dark:text-gray-100">
+                        {t.title}
+                      </p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        {t.project?.name || 'Project'}
+                      </p>
                     </div>
                     <div className="text-right shrink-0 space-y-1">
                       <StatusBadge status={t.status} />
                       <p
-                        className={`flex items-center justify-end gap-1 text-xs ${
-                          overdue ? 'font-semibold text-red-600' : 'text-slate-500'
+                        className={`text-xs ${
+                          overdue
+                            ? 'font-medium text-red-600 dark:text-red-400'
+                            : 'text-gray-500 dark:text-gray-400'
                         }`}
                       >
-                        <Calendar className="h-3 w-3" />
                         {formatDate(t.deadline)} {overdue ? '(Overdue)' : ''}
                       </p>
                     </div>

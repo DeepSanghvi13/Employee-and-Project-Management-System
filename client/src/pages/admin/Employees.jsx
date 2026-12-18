@@ -55,29 +55,6 @@ export default function Employees() {
   const [deleting, setDeleting] = useState(false);
   const [exporting, setExporting] = useState(false);
 
-  const handleExportExcel = async () => {
-    setExporting(true);
-    try {
-      const response = await api.get('/users/export', { responseType: 'blob' });
-      const blob = new Blob([response.data], {
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      });
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'employee-report.xlsx';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(url);
-      toast.success('Employee Excel report downloaded.');
-    } catch {
-      toast.error('Failed to export employee report.');
-    } finally {
-      setExporting(false);
-    }
-  };
-
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
@@ -100,6 +77,29 @@ export default function Employees() {
   useEffect(() => {
     fetchUsers();
   }, [fetchUsers]);
+
+  const handleExportExcel = async () => {
+    setExporting(true);
+    try {
+      const response = await api.get('/users/export', { responseType: 'blob' });
+      const blob = new Blob([response.data], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'employee-report.xlsx';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      toast.success('Employee Excel report downloaded.');
+    } catch {
+      toast.error('Failed to export employee report.');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const openCreateModal = () => {
     setEditingUser(null);
@@ -143,15 +143,14 @@ export default function Employees() {
     setSaving(true);
     try {
       if (editingUser) {
-        const payload = {
+        await api.put(`/users/${editingUser._id}`, {
           name: form.name.trim(),
           email: form.email.trim(),
           role: form.role,
           department: form.department.trim(),
           designation: form.designation.trim(),
           phone: form.phone.trim(),
-        };
-        await api.put(`/users/${editingUser._id}`, payload);
+        });
         toast.success('Employee updated successfully.');
       } else {
         await api.post('/users', {
@@ -209,11 +208,11 @@ export default function Employees() {
         <div>
           <Link
             to={`/admin/employees/${u._id}`}
-            className="font-semibold text-slate-900 hover:text-indigo-600"
+            className="font-medium text-gray-900 hover:text-blue-600"
           >
             {u.name}
           </Link>
-          <p className="text-xs text-slate-500">{u.email}</p>
+          <p className="text-xs text-gray-500">{u.email}</p>
         </div>
       ),
     },
@@ -222,8 +221,8 @@ export default function Employees() {
       header: 'Department & Role',
       render: (u) => (
         <div>
-          <p className="font-medium text-slate-800">{u.department || '—'}</p>
-          <p className="text-xs text-slate-500">
+          <p className="text-gray-800">{u.department || '—'}</p>
+          <p className="text-xs text-gray-500">
             {u.designation || '—'} • <span className="capitalize">{u.role}</span>
           </p>
         </div>
@@ -232,7 +231,7 @@ export default function Employees() {
     {
       key: 'phone',
       header: 'Phone',
-      render: (u) => <span className="text-slate-600">{u.phone || '—'}</span>,
+      render: (u) => <span className="text-gray-600">{u.phone || '—'}</span>,
     },
     {
       key: 'isActive',
@@ -257,12 +256,12 @@ export default function Employees() {
       render: (u) => {
         const isSelf = currentUser?._id === u._id;
         return (
-          <div className="inline-flex items-center justify-end gap-1.5">
+          <div className="inline-flex items-center justify-end gap-1">
             <Link
               to={`/admin/employees/${u._id}`}
               title="View profile"
               aria-label={`View ${u.name}'s profile`}
-              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-indigo-600"
+              className="rounded-md p-1.5 text-gray-500 hover:bg-gray-100 hover:text-blue-600"
             >
               <Eye className="h-4 w-4" />
             </Link>
@@ -271,7 +270,7 @@ export default function Employees() {
               onClick={() => openEditModal(u)}
               title="Edit employee"
               aria-label={`Edit ${u.name}`}
-              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-indigo-600"
+              className="rounded-md p-1.5 text-gray-500 hover:bg-gray-100 hover:text-blue-600"
             >
               <Pencil className="h-4 w-4" />
             </button>
@@ -287,9 +286,9 @@ export default function Employees() {
                   : 'Activate employee'
               }
               aria-label={u.isActive ? `Deactivate ${u.name}` : `Activate ${u.name}`}
-              className={`rounded-lg p-1.5 disabled:opacity-30 disabled:cursor-not-allowed ${
+              className={`rounded-md p-1.5 disabled:opacity-30 disabled:cursor-not-allowed ${
                 u.isActive
-                  ? 'text-slate-500 hover:bg-amber-50 hover:text-amber-600'
+                  ? 'text-gray-500 hover:bg-amber-50 hover:text-amber-600'
                   : 'text-emerald-600 hover:bg-emerald-50'
               }`}
             >
@@ -301,7 +300,7 @@ export default function Employees() {
               onClick={() => setDeleteTarget(u)}
               title={isSelf ? 'Cannot delete your own account' : 'Delete employee'}
               aria-label={`Delete ${u.name}`}
-              className="rounded-lg p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-30 disabled:cursor-not-allowed"
+              className="rounded-md p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <Trash2 className="h-4 w-4" />
             </button>
@@ -312,20 +311,18 @@ export default function Employees() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Employees</h1>
-          <p className="text-sm text-slate-500">
-            Manage team accounts, departments, and active status.
-          </p>
+          <h1 className="text-xl font-semibold text-gray-900">Employees</h1>
+          <p className="text-sm text-gray-500">Manage employee accounts and status.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={handleExportExcel}
             disabled={exporting}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-xs hover:bg-slate-50 disabled:opacity-50 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
             <Download className="h-4 w-4" />
             {exporting ? 'Exporting...' : 'Export Excel'}
@@ -333,7 +330,7 @@ export default function Employees() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
             <Plus className="h-4 w-4" />
             Add Employee
@@ -342,9 +339,9 @@ export default function Employees() {
       </div>
 
       {/* Filters */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 rounded-lg border border-gray-200 bg-white p-3 sm:grid-cols-4">
         <div className="relative sm:col-span-2">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <input
             type="text"
             value={search}
@@ -353,7 +350,7 @@ export default function Employees() {
               setPage(1);
             }}
             placeholder="Search by name, email, or designation..."
-            className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-md border border-gray-300 py-1.5 pl-9 pr-3 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
           />
         </div>
         <select
@@ -363,7 +360,7 @@ export default function Employees() {
             setPage(1);
           }}
           aria-label="Filter by department"
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
         >
           <option value="">All Departments</option>
           {departments.map((dept) => (
@@ -379,7 +376,7 @@ export default function Employees() {
             setPage(1);
           }}
           aria-label="Filter by status"
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
         >
           <option value="">All Statuses</option>
           <option value="true">Active Only</option>
@@ -391,18 +388,17 @@ export default function Employees() {
         <Loader label="Loading employees..." />
       ) : users.length === 0 ? (
         <EmptyState
-          title="No employees match your filters"
+          title="No employees found"
           description="Try clearing your search or adding a new employee."
         />
       ) : (
         <>
           <Table columns={columns} data={users} />
 
-          {/* Pagination */}
-          <div className="flex flex-col items-center justify-between gap-3 sm:flex-row text-sm text-slate-600">
+          <div className="flex flex-col items-center justify-between gap-3 sm:flex-row text-sm text-gray-600">
             <p>
-              Showing page <span className="font-semibold">{pagination.page}</span> of{' '}
-              <span className="font-semibold">{pagination.totalPages}</span> ({pagination.total}{' '}
+              Page <span className="font-medium">{pagination.page}</span> of{' '}
+              <span className="font-medium">{pagination.totalPages}</span> ({pagination.total}{' '}
               total)
             </p>
             <div className="flex items-center gap-2">
@@ -410,7 +406,7 @@ export default function Employees() {
                 type="button"
                 disabled={pagination.page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" />
                 Prev
@@ -419,7 +415,7 @@ export default function Employees() {
                 type="button"
                 disabled={pagination.page >= pagination.totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-40"
               >
                 Next
                 <ChevronRight className="h-4 w-4" />
@@ -429,59 +425,58 @@ export default function Employees() {
         </>
       )}
 
-      {/* Create / Edit Modal */}
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingUser ? 'Edit Employee' : 'Add New Employee'}
+        title={editingUser ? 'Edit Employee' : 'Add Employee'}
       >
-        <form onSubmit={handleSave} className="space-y-4">
+        <form onSubmit={handleSave} className="space-y-3.5">
           {formError && (
-            <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 border border-red-200">
+            <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 border border-red-200">
               {formError}
             </p>
           )}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-slate-700">Full Name *</label>
+              <label className="block text-sm font-medium text-gray-700">Full Name *</label>
               <input
                 type="text"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-slate-700">Email Address *</label>
+              <label className="block text-sm font-medium text-gray-700">Email *</label>
               <input
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
               />
             </div>
 
             {!editingUser && (
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-slate-700">
+                <label className="block text-sm font-medium text-gray-700">
                   Initial Password * (min 6 chars)
                 </label>
                 <input
                   type="password"
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
                 />
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-medium text-slate-700">Role</label>
+              <label className="block text-sm font-medium text-gray-700">Role</label>
               <select
                 value={form.role}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
               >
                 <option value="employee">Employee</option>
                 <option value="admin">Admin</option>
@@ -489,51 +484,51 @@ export default function Employees() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700">Department</label>
+              <label className="block text-sm font-medium text-gray-700">Department</label>
               <input
                 type="text"
                 value={form.department}
                 onChange={(e) => setForm({ ...form, department: e.target.value })}
                 placeholder="e.g. Engineering"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700">Designation</label>
+              <label className="block text-sm font-medium text-gray-700">Designation</label>
               <input
                 type="text"
                 value={form.designation}
                 onChange={(e) => setForm({ ...form, designation: e.target.value })}
                 placeholder="e.g. Full Stack Developer"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700">Phone</label>
+              <label className="block text-sm font-medium text-gray-700">Phone</label>
               <input
                 type="text"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 placeholder="+91 98765 00000"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-md border border-gray-300 bg-white px-3.5 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="rounded-md bg-blue-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
             >
               {saving ? 'Saving...' : editingUser ? 'Save Changes' : 'Create Employee'}
             </button>
@@ -541,7 +536,6 @@ export default function Employees() {
         </form>
       </Modal>
 
-      {/* Delete Confirmation Modal */}
       <ConfirmModal
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}

@@ -7,7 +7,6 @@ import {
   Activity,
   UserCircle,
   X,
-  Briefcase,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -34,40 +33,33 @@ export default function Sidebar({ isOpen, onClose }) {
     <>
       {isOpen && (
         <div
-          className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
+          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
           onClick={onClose}
           aria-hidden="true"
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 transform bg-slate-900 text-slate-100 transition-transform duration-200 ease-in-out lg:static lg:translate-x-0 flex flex-col ${
+        className={`fixed inset-y-0 left-0 z-40 w-60 transform border-r border-gray-200 bg-white text-gray-800 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 transition-transform duration-200 ease-in-out lg:static lg:translate-x-0 flex flex-col ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-slate-800 px-5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white">
-              <Briefcase className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-sm font-bold tracking-tight text-white">Prazeon EPMS</p>
-              <p className="text-[11px] uppercase tracking-wider text-slate-400">
-                {user?.role === 'admin' ? 'Admin Portal' : 'Employee Portal'}
-              </p>
-            </div>
+        <div className="flex h-14 items-center justify-between border-b border-gray-200 dark:border-gray-800 px-4">
+          <div>
+            <p className="text-sm font-semibold text-gray-900 dark:text-white">Prazeon EPMS</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">{user?.role} Panel</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close navigation menu"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+            className="rounded-md p-1 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800 lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 px-3 py-4" aria-label="Main navigation">
+        <nav className="flex-1 space-y-1 p-3" aria-label="Main navigation">
           {links.map((item) => {
             const Icon = item.icon;
             return (
@@ -76,25 +68,23 @@ export default function Sidebar({ isOpen, onClose }) {
                 to={item.to}
                 onClick={onClose}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                  `flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${
                     isActive
-                      ? 'bg-indigo-600 text-white shadow-xs'
-                      : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                      ? 'bg-blue-50 font-medium text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                      : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100'
                   }`
                 }
               >
-                <Icon className="h-4.5 w-4.5 shrink-0" />
+                <Icon className="h-4 w-4 shrink-0" />
                 <span>{item.label}</span>
               </NavLink>
             );
           })}
         </nav>
 
-        <div className="border-t border-slate-800 p-4">
-          <div className="rounded-lg bg-slate-800/70 px-3 py-2.5">
-            <p className="truncate text-xs font-semibold text-white">{user?.name}</p>
-            <p className="truncate text-xs text-slate-400">{user?.email}</p>
-          </div>
+        <div className="border-t border-gray-200 dark:border-gray-800 p-3">
+          <p className="truncate text-xs font-medium text-gray-800 dark:text-gray-200">{user?.name}</p>
+          <p className="truncate text-xs text-gray-500 dark:text-gray-400">{user?.email}</p>
         </div>
       </aside>
     </>

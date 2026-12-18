@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
+import { ThemeProvider } from './context/ThemeContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Layout from './components/Layout.jsx';
 import Login from './pages/Login.jsx';
@@ -13,6 +14,7 @@ import AdminTasks from './pages/admin/Tasks.jsx';
 import ActivityLogs from './pages/admin/ActivityLogs.jsx';
 import EmployeeDashboard from './pages/employee/Dashboard.jsx';
 import MyProjects from './pages/employee/MyProjects.jsx';
+import EmployeeProjectDetails from './pages/employee/ProjectDetails.jsx';
 import MyTasks from './pages/employee/MyTasks.jsx';
 import Profile from './pages/employee/Profile.jsx';
 
@@ -26,9 +28,10 @@ function HomeRedirect() {
 export default function App() {
   return (
     <BrowserRouter>
-      <ToastProvider>
-        <AuthProvider>
-          <Routes>
+      <ThemeProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/" element={<HomeRedirect />} />
 
@@ -48,15 +51,17 @@ export default function App() {
               <Route element={<Layout />}>
                 <Route path="/employee/dashboard" element={<EmployeeDashboard />} />
                 <Route path="/employee/projects" element={<MyProjects />} />
+                <Route path="/employee/projects/:id" element={<EmployeeProjectDetails />} />
                 <Route path="/employee/tasks" element={<MyTasks />} />
                 <Route path="/employee/profile" element={<Profile />} />
               </Route>
             </Route>
 
             <Route path="*" element={<HomeRedirect />} />
-          </Routes>
-        </AuthProvider>
-      </ToastProvider>
+            </Routes>
+          </AuthProvider>
+        </ToastProvider>
+      </ThemeProvider>
     </BrowserRouter>
   );
 }

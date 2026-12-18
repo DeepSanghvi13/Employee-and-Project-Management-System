@@ -7,13 +7,11 @@ export default function EmptyState({
   action = null,
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white py-12 px-6 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500">
-        <Icon className="h-6 w-6" />
-      </div>
-      <h3 className="mt-4 text-sm font-semibold text-slate-900">{title}</h3>
-      <p className="mt-1 text-sm text-slate-500 max-w-sm">{description}</p>
-      {action && <div className="mt-5">{action}</div>}
+    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-gray-300 bg-white py-10 px-4 text-center dark:border-gray-700 dark:bg-gray-900">
+      <Icon className="h-8 w-8 text-gray-400 dark:text-gray-500" />
+      <h3 className="mt-3 text-sm font-medium text-gray-900 dark:text-gray-100">{title}</h3>
+      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400 max-w-sm">{description}</p>
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
