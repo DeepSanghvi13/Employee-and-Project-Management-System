@@ -420,3 +420,52 @@ test('Phone 10-digit validation and automatic project status transitions', async
   await api(`/projects/${projectId}`, { method: 'DELETE', token: adminToken });
   await api(`/users/${goodUserId}`, { method: 'DELETE', token: adminToken });
 });
+
+test('Portal-specific login enforcement and admin forgot-password reset', async () => {
+  // Admin cannot log in under employee portal
+  const adminInEmp = await api('/auth/login', {
+    method: 'POST',
+    body: { email: 'admin@prazeon.test', password: 'Admin@123', role: 'employee' },
+  });
+  assert.equal(adminInEmp.status, 403);
+
+  // Employee cannot log in under admin portal
+  const empInAdmin = await api('/auth/login', {
+    method: 'POST',
+    body: { email: 'rahul@prazeon.test', password: 'Employee@123', role: 'admin' },
+  });
+  assert.equal(empInAdmin.status, 403);
+
+  // Employee cannot use admin forgot-password
+  const empReset = await api('/auth/admin-forgot-password', {
+    method: 'POST',
+    body: { email: 'rahul@prazeon.test', phone: '9876511101', newPassword: 'NewPass@123' },
+  });
+  assert.equal(empReset.status, 403);
+
+  // Wrong phone rejected for admin reset
+  const wrongPhoneReset = await api('/auth/admin-forgot-password', {
+    method: 'POST',
+    body: { email: 'admin@prazeon.test', phone: '1111111111', newPassword: 'NewPass@123' },
+  });
+  assert.equal(wrongPhoneReset.status, 400);
+
+  // Valid admin reset updates password and allows login
+  const validReset = await api('/auth/admin-forgot-password', {
+    method: 'POST',
+    body: { email: 'admin@prazeon.test', phone: '9876500001', newPassword: 'NewAdmin@123' },
+  });
+  assert.equal(validReset.status, 200);
+
+  const loginNew = await api('/auth/login', {
+    method: 'POST',
+    body: { email: 'admin@prazeon.test', password: 'NewAdmin@123', role: 'admin' },
+  });
+  assert.equal(loginNew.status, 200);
+
+  // Restore original password for test cleanliness
+  await api('/auth/admin-forgot-password', {
+    method: 'POST',
+    body: { email: 'admin@prazeon.test', phone: '9876500001', newPassword: 'Admin@123' },
+  });
+});

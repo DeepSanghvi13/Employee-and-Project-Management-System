@@ -18,8 +18,10 @@ import {
   User,
   ShieldCheck,
 } from 'lucide-react';
+import api from '../api/axios.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import Modal from '../components/Modal.jsx';
 
 function AtomMark({ className = 'h-7 w-7' }) {
   return (
@@ -91,6 +93,83 @@ export default function Login() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const [isResetModalOpen, setIsResetModalOpen] = useState(false);
+  const [resetForm, setResetForm] = useState({
+    email: '',
+    phone: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [resetError, setResetError] = useState('');
+  const [resetting, setResetting] = useState(false);
+
+  const handleRoleSwitch = (nextRole) => {
+    setRoleView(nextRole);
+    setError('');
+    setShowForgotNote(false);
+  };
+
+  const handleForgotClick = () => {
+    setError('');
+    if (roleView === 'admin') {
+      setShowForgotNote(false);
+      setResetForm({
+        email: email.trim(),
+        phone: '',
+        newPassword: '',
+        confirmPassword: '',
+      });
+      setResetError('');
+      setIsResetModalOpen(true);
+    } else {
+      setShowForgotNote((prev) => !prev);
+    }
+  };
+
+  const handleAdminResetSubmit = async (e) => {
+    e.preventDefault();
+    setResetError('');
+
+    const cleanEmail = resetForm.email.trim();
+    const cleanPhone = resetForm.phone.trim();
+
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setResetError('Please enter a valid administrator email address.');
+      return;
+    }
+    if (!/^\d{10}$/.test(cleanPhone)) {
+      setResetError('Registered mobile number must be exactly 10 digits.');
+      return;
+    }
+    if (resetForm.newPassword.length < 6) {
+      setResetError('New password must be at least 6 characters long.');
+      return;
+    }
+    if (resetForm.newPassword !== resetForm.confirmPassword) {
+      setResetError('Passwords do not match.');
+      return;
+    }
+
+    setResetting(true);
+    try {
+      const { data } = await api.post('/auth/admin-forgot-password', {
+        email: cleanEmail,
+        phone: cleanPhone,
+        newPassword: resetForm.newPassword,
+      });
+      toast.success(data.message || 'Administrator password reset successfully.');
+      setEmail(cleanEmail);
+      setPassword('');
+      setIsResetModalOpen(false);
+    } catch (err) {
+      setResetError(
+        err.response?.data?.message || 'Unable to reset administrator password.'
+      );
+    } finally {
+      setResetting(false);
+    }
+  };
+
   useEffect(() => {
     if (user) {
       navigate(user.role === 'admin' ? '/admin/dashboard' : '/employee/dashboard', {
@@ -121,7 +200,7 @@ export default function Login() {
       } else {
         localStorage.removeItem('rememberedEmail');
       }
-      const loggedInUser = await login(trimmedEmail, password);
+      const loggedInUser = await login(trimmedEmail, password, roleView);
       toast.success(`Welcome back, ${loggedInUser.name}!`);
       navigate(
         loggedInUser.role === 'admin' ? '/admin/dashboard' : '/employee/dashboard',
@@ -376,7 +455,7 @@ export default function Login() {
               type="button"
               role="tab"
               aria-selected={roleView === 'employee'}
-              onClick={() => setRoleView('employee')}
+              onClick={() => handleRoleSwitch('employee')}
               className={`flex items-center justify-center gap-1.5 rounded-lg py-2 transition-all ${
                 roleView === 'employee'
                   ? 'bg-white text-slate-900 shadow-xs font-semibold ring-1 ring-sky-500/30'
@@ -390,7 +469,7 @@ export default function Login() {
               type="button"
               role="tab"
               aria-selected={roleView === 'admin'}
-              onClick={() => setRoleView('admin')}
+              onClick={() => handleRoleSwitch('admin')}
               className={`flex items-center justify-center gap-1.5 rounded-lg py-2 transition-all ${
                 roleView === 'admin'
                   ? 'bg-white text-slate-900 shadow-xs font-semibold ring-1 ring-violet-500/30'
@@ -493,7 +572,7 @@ export default function Login() {
 
               <button
                 type="button"
-                onClick={() => setShowForgotNote((prev) => !prev)}
+                onClick={handleForgotClick}
                 className="font-medium text-sky-600 hover:underline"
               >
                 Forgot password?
@@ -524,6 +603,103 @@ export default function Login() {
           </p>
         </div>
       </div>
+
+      {/* Administrator Password Reset Modal */}
+      <Modal
+        isOpen={isResetModalOpen}
+        onClose={() => setIsResetModalOpen(false)}
+        title="Reset Administrator Password"
+        maxWidth="max-w-md"
+      >
+        <form onSubmit={handleAdminResetSubmit} className="space-y-3.5">
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            Verify your administrator email and registered 10-digit mobile number to set a new
+            password.
+          </p>
+
+          {resetError && (
+            <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+              {resetError}
+            </p>
+          )}
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+              Administrator Email *
+            </label>
+            <input
+              type="email"
+              value={resetForm.email}
+              onChange={(e) => setResetForm({ ...resetForm, email: e.target.value })}
+              placeholder="admin@prazeon.test"
+              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+              Registered Mobile Number * (10 digits)
+            </label>
+            <input
+              type="tel"
+              inputMode="numeric"
+              maxLength={10}
+              value={resetForm.phone}
+              onChange={(e) =>
+                setResetForm({
+                  ...resetForm,
+                  phone: e.target.value.replace(/\D/g, '').slice(0, 10),
+                })
+              }
+              placeholder="9876500001"
+              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+              New Password * (min 6 chars)
+            </label>
+            <input
+              type="password"
+              value={resetForm.newPassword}
+              onChange={(e) => setResetForm({ ...resetForm, newPassword: e.target.value })}
+              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+              Confirm New Password *
+            </label>
+            <input
+              type="password"
+              value={resetForm.confirmPassword}
+              onChange={(e) =>
+                setResetForm({ ...resetForm, confirmPassword: e.target.value })
+              }
+              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsResetModalOpen(false)}
+              className="rounded-md border border-gray-300 bg-white px-3.5 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={resetting}
+              className="rounded-md bg-blue-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            >
+              {resetting ? 'Resetting...' : 'Reset Password'}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
