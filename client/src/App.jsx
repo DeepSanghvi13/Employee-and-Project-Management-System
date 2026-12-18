@@ -12,6 +12,7 @@ import Projects from './pages/admin/Projects.jsx';
 import ProjectDetails from './pages/admin/ProjectDetails.jsx';
 import AdminTasks from './pages/admin/Tasks.jsx';
 import ActivityLogs from './pages/admin/ActivityLogs.jsx';
+import AdminProfile from './pages/admin/Profile.jsx';
 import EmployeeDashboard from './pages/employee/Dashboard.jsx';
 import MyProjects from './pages/employee/MyProjects.jsx';
 import EmployeeProjectDetails from './pages/employee/ProjectDetails.jsx';
@@ -44,6 +45,7 @@ export default function App() {
                 <Route path="/admin/projects/:id" element={<ProjectDetails />} />
                 <Route path="/admin/tasks" element={<AdminTasks />} />
                 <Route path="/admin/activity" element={<ActivityLogs />} />
+                <Route path="/admin/profile" element={<AdminProfile />} />
               </Route>
             </Route>
 

@@ -16,6 +16,7 @@ const ADMIN_LINKS = [
   { to: '/admin/projects', label: 'Projects', icon: FolderKanban },
   { to: '/admin/tasks', label: 'Tasks', icon: CheckSquare },
   { to: '/admin/activity', label: 'Activity Log', icon: Activity },
+  { to: '/admin/profile', label: 'My Profile', icon: UserCircle },
 ];
 
 const EMPLOYEE_LINKS = [

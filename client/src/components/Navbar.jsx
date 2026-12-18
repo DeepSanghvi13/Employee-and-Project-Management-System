@@ -1,5 +1,5 @@
 import { Menu, LogOut, Sun, Moon } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 
@@ -41,9 +41,12 @@ export default function Navbar({ onMenuClick }) {
           <span className="hidden sm:inline">{isDark ? 'Light' : 'Dark'}</span>
         </button>
 
-        <span className="hidden text-sm text-gray-700 dark:text-gray-200 sm:inline">
+        <Link
+          to={user?.role === 'admin' ? '/admin/profile' : '/employee/profile'}
+          className="hidden text-sm text-gray-700 hover:text-blue-600 dark:text-gray-200 dark:hover:text-blue-400 sm:inline"
+        >
           {user?.name} <span className="text-gray-400 dark:text-gray-500">({user?.role})</span>
-        </span>
+        </Link>
 
         <button
           type="button"
