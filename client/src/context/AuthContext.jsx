@@ -17,6 +17,7 @@ export const AuthProvider = ({ children }) => {
   const clearSession = useCallback(() => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    localStorage.removeItem('rememberedEmail');
     setUser(null);
   }, []);
 

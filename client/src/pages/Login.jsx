@@ -73,21 +73,9 @@ export default function Login() {
   const navigate = useNavigate();
 
   const [roleView, setRoleView] = useState('employee');
-  const [email, setEmail] = useState(() => {
-    try {
-      return localStorage.getItem('rememberedEmail') || '';
-    } catch {
-      return '';
-    }
-  });
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(() => {
-    try {
-      return Boolean(localStorage.getItem('rememberedEmail'));
-    } catch {
-      return false;
-    }
-  });
+  const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showForgotNote, setShowForgotNote] = useState(false);
   const [error, setError] = useState('');
@@ -103,8 +91,18 @@ export default function Login() {
   const [resetError, setResetError] = useState('');
   const [resetting, setResetting] = useState(false);
 
+  useEffect(() => {
+    try {
+      localStorage.removeItem('rememberedEmail');
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
   const handleRoleSwitch = (nextRole) => {
     setRoleView(nextRole);
+    setEmail('');
+    setPassword('');
     setError('');
     setShowForgotNote(false);
   };
@@ -195,12 +193,10 @@ export default function Login() {
 
     setSubmitting(true);
     try {
-      if (rememberMe) {
-        localStorage.setItem('rememberedEmail', trimmedEmail);
-      } else {
-        localStorage.removeItem('rememberedEmail');
-      }
+      localStorage.removeItem('rememberedEmail');
       const loggedInUser = await login(trimmedEmail, password, roleView);
+      setEmail('');
+      setPassword('');
       toast.success(`Welcome back, ${loggedInUser.name}!`);
       navigate(
         loggedInUser.role === 'admin' ? '/admin/dashboard' : '/employee/dashboard',
@@ -498,7 +494,7 @@ export default function Login() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off" noValidate>
             <div>
               <label htmlFor="email" className="block text-sm font-semibold text-slate-800 mb-1.5">
                 Work email address
@@ -509,8 +505,9 @@ export default function Login() {
                 </span>
                 <input
                   id="email"
+                  name="workspace-email"
                   type="email"
-                  autoComplete="email"
+                  autoComplete="off"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={
@@ -534,8 +531,9 @@ export default function Login() {
                 </span>
                 <input
                   id="password"
+                  name="workspace-password"
                   type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
+                  autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
